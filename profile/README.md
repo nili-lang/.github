@@ -69,17 +69,15 @@ The money ada was about to get went back. Nothing was left half done, and nobody
 
 ### What you get
 
-|   |   |
-|---|---|
-| 🦭 **Single owners** | Every value that owns memory has one owner. Passing it moves it, the owner frees it. No GC, no lifetimes to write. |
-| ↩️ **`undo { }`** | A block that fails puts back everything it changed: fields, `&mut` parameters, globals, even what the functions it called changed. |
-| 🧵 **Threads without data races** | `thread.map`, `thread.each` and `thread.both` spread work over the cores, and the checker proves no two threads touch the same variable. |
-| 🔁 **Crashes you can replay** | Run with `NILI_RECORD=crash.rec`, and `nili replay` runs the panic again on the same args, stdin, files, environment and clock. |
-| 🔒 **Capabilities** | `nili caps --deny network,programs app.nili` fails the build if the program could reach what you said it can't. |
-| ⚠️ **`ikwid { }`** | *I know what I'm doing.* Raw memory and C live inside it, so every unchecked line is one search away. |
-| 🧰 **Kernels too** | `--freestanding` for x86_64, aarch64 and riscv64, with `String`, `Vec` and `Map` still working. |
-| 🤖 **Made for coding agents** | `nili mcp` is an MCP server, `check --json` and `test --json` give results a program reads, and `nili docs` is the whole language on a few pages. |
-| 🪞 **Self hosted** | The compiler is written in Nili, builds itself through LLVM and links programs on its own. No C compiler needed. |
+- **Single owners.** One owner per value, moves instead of copies, no GC and no lifetimes.
+- **`undo { }`.** A block that fails puts back everything it changed.
+- **Threads without data races.** `thread.map` spreads work over the cores, the checker keeps threads apart.
+- **Replayable crashes.** `NILI_RECORD` keeps a panic's inputs, `nili replay` runs it again.
+- **Capabilities.** `nili caps --deny network` fails the build if the program could reach the network.
+- **`ikwid { }`.** Raw memory and C only inside it, so unchecked code is one search away.
+- **Kernels.** `--freestanding` for x86_64, aarch64 and riscv64.
+- **Agent ready.** An MCP server, JSON results and the whole language in `nili docs`.
+- **Self hosted.** Written in Nili, built through LLVM, links on its own.
 
 ```nili
 import std.thread;
