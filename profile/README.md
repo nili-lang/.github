@@ -1,130 +1,59 @@
-<div align="center">
+<p align="center">
+  <a href="https://www.nili-lang.org">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nili-lang/nili/main/docs/logo/banner-dark.png">
+      <img src="https://raw.githubusercontent.com/nili-lang/nili/main/docs/logo/banner.png" alt="Nili: memory safety from a single rule. A blue seal floats in the water.">
+    </picture>
+  </a>
+</p>
 
-<img src="https://raw.githubusercontent.com/nili-lang/nili/main/docs/logo/nili.svg" alt="Nili's logo, a blue seal" width="180">
+<p align="center">
+  Nili is a small, statically typed language that compiles to fast native code.<br>
+  Memory safe, with no garbage collector and no lifetimes to write.
+</p>
 
-# Nili
+<p align="center">
+  <a href="https://www.nili-lang.org"><b>Website</b></a> &nbsp;&nbsp;
+  <a href="https://www.nili-lang.org/book"><b>Book</b></a> &nbsp;&nbsp;
+  <a href="https://www.nili-lang.org/docs"><b>Language guide</b></a> &nbsp;&nbsp;
+  <a href="https://github.com/nili-lang/nili"><b>Source</b></a>
+</p>
 
-**Memory safe. No garbage collector. No lifetimes. One rule.**
+## Install
 
-*A reference only lives for the call it is passed to.*
-
-[![release](https://img.shields.io/github/v/release/nili-lang/nili?color=2f6fdf&label=release)](https://github.com/nili-lang/nili/releases/latest)
-[![ci](https://img.shields.io/github/actions/workflow/status/nili-lang/nili/ci.yml?branch=main&label=ci)](https://github.com/nili-lang/nili/actions)
-![linux](https://img.shields.io/badge/linux-x86__64-1f2937)
-![macos](https://img.shields.io/badge/macos-arm64-1f2937)
-![windows](https://img.shields.io/badge/windows-x86__64-1f2937)
-
-[**Get it**](https://github.com/nili-lang/nili/releases/latest) ·
-[**The book**](https://github.com/nili-lang/nili-book) ·
-[**Language guide**](https://github.com/nili-lang/nili/blob/main/docs/language.md) ·
-[**Why Nili**](https://github.com/nili-lang/nili/blob/main/docs/why.md)
-
-</div>
-
----
-
-```nili
-struct Account { owner: String, balance: int }
-
-struct Bank { accounts: Vec[Account] }
-
-impl Bank {
-    func take(mut self, i: int, amount: int) -> Result[int, String] {
-        if self.accounts[i].balance < amount {
-            return Err(f"{self.accounts[i].owner} is short");
-        }
-        self.accounts[i].balance -= amount;
-        return Ok(amount);
-    }
-
-    // all or nothing: a failing ? takes back every change in the block
-    func send(mut self, from: int, to: int, amount: int) -> Result[int, String] {
-        undo {
-            self.accounts[to].balance += amount;
-            self.take(from, amount)?;
-        }
-        return Ok(amount);
-    }
-}
-
-func main() {
-    mut bank = Bank { accounts: Vec.from([
-        Account { owner: String.from("ada"), balance: 100 },
-        Account { owner: String.from("linus"), balance: 5 },
-    ]) };
-    print(bank.send(1, 0, 50));
-    print(bank.accounts);
-}
-```
-
-```
-$ nili run bank.nili
-Err("linus is short")
-[Account { owner: "ada", balance: 100 }, Account { owner: "linus", balance: 5 }]
-```
-
-The money ada was about to get went back. Nothing was left half done, and nobody wrote a `Show`.
-
----
-
-### What you get
-
-- **Single owners.** One owner per value, moves instead of copies, no GC and no lifetimes.
-- **`undo { }`.** A block that fails puts back everything it changed.
-- **Threads without data races.** `thread.map` spreads work over the cores, the checker keeps threads apart.
-- **Replayable crashes.** `NILI_RECORD` keeps a panic's inputs, `nili replay` runs it again.
-- **Capabilities.** `nili caps --deny network` fails the build if the program could reach the network.
-- **`ikwid { }`.** Raw memory and C only inside it, so unchecked code is one search away.
-- **Kernels.** `--freestanding` for x86_64, aarch64 and riscv64.
-- **Agent ready.** An MCP server, JSON results and the whole language in `nili docs`.
-- **Self hosted.** Written in Nili, built through LLVM, links on its own.
-
-```nili
-import std.thread;
-
-func collatz(n: int) -> int {
-    mut x = n;
-    mut steps = 0;
-    while x != 1 {
-        if x % 2 == 0 { x = x / 2; } else { x = 3 * x + 1; }
-        steps += 1;
-    }
-    return steps;
-}
-
-func main() {
-    // every core gets a share, the checker proves no two threads touch the same variable
-    steps = thread.map(10, func(i: int) -> int { return collatz(i + 1); });
-    print(steps);   // [0, 1, 7, 2, 5, 8, 16, 3, 19, 6]
-}
-```
-
----
-
-### Get going
+Linux and macOS:
 
 ```sh
-curl -fsSL https://github.com/nili-lang/nili/releases/download/v0.5.0/nili-v0.5.0-linux-x86_64.tar.gz | tar xz
-./nili-v0.5.0-linux-x86_64/nili run hello.nili
+curl -fsSL https://www.nili-lang.org/install.sh | sh
 ```
 
-macOS and Windows builds are on the [releases page](https://github.com/nili-lang/nili/releases/latest). Using Claude Code?
+Windows, in PowerShell:
 
-```sh
-nili new app       # a project with the MCP server and a check after every edit already set up
+```powershell
+irm https://www.nili-lang.org/install.ps1 | iex
 ```
 
----
+## When it fails, it never happened
 
-### Repositories
+```go
+func send(from: &mut Account, to: &mut Account, amount: int) -> Result[int, String] {
+    undo {
+        to.balance += amount;
+        take(from, amount)?;
+    }
+    return Ok(amount);
+}
+```
 
-| | |
-|---|---|
-| [**nili**](https://github.com/nili-lang/nili) | the compiler, the runtime, the standard library and the language guide |
-| [**nili-book**](https://github.com/nili-lang/nili-book) | *The Nili Book*: the language step by step, every program in it checked against the compiler |
+If `take` fails, the error leaves the `undo` block and the money goes back. A reference only lives for the call it is
+passed to, so there is no lifetime to write. The [readme](https://github.com/nili-lang/nili#readme) has the whole
+program and what else Nili does.
 
-<div align="center">
+## Repositories
 
-<sub>Errors come with a <code>help:</code> line. Warnings tell you about the mut you didn't need. <code>print</code> shows anything.</sub>
-
-</div>
+| Repository | What is in it |
+| :-- | :-- |
+| [nili](https://github.com/nili-lang/nili) | the compiler, the standard library and the language guide |
+| [packages](https://github.com/nili-lang/packages) | the packages `nili add` finds by name |
+| [nili-book](https://github.com/nili-lang/nili-book) | the book, to print or read as a PDF |
+| [website](https://github.com/nili-lang/website) | nili-lang.org |
